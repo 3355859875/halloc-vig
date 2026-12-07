@@ -6,6 +6,8 @@
 
 ![方法示意](docs/method.svg)
 
+![整体框架](docs/framework.svg)
+
 ## 方法
 
 给定图片 $I$、提示语 $q$、描述 $w_1 \dots w_n$，从同一数据池随机抽 $K$ 张无关图 $I'_1 \dots I'_K$，定义 token 级视觉信息增益（越高越可疑）：
@@ -69,7 +71,7 @@ src/
   eval_words.py             聚合到词；官方 / 核心词两种标签口径；PR-AUC、ROC-AUC、分类型、样本级
   final_eval.py             fit：在 val 上冻结阈值与标准化常数；apply：原样用到 test，带 bootstrap 区间
   compare_models.py         两个模型的配对比较
-  analyze_multi.py、viz_*.py、collect_numbers.py      图表与结果汇总
+  analyze_multi.py、viz_*.py、collect_numbers.py      图表与结果汇总（viz_data.py 数据概览；viz_framework.py 主辅框架图）
   run_*.sh                  各组实验的运行脚本（run_bench.sh：三组 Benchmark × 全部对照；run_bench_eval.sh：val 冻结 → test 评测）
   viz_bench.py              三组 Benchmark 的汇总表与对比图
   demo/                     演示网页（core.py、server.py、static/）

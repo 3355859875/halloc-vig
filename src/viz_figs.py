@@ -29,10 +29,13 @@ def fig_contrast(single, multi, out):
     items = [("nll@max", "不对照\n(nll)", single, "#adb5bd"),
              ("vig_blank@max", "灰图", single, "#ced4da"),
              ("vig_noimg@max", "不给图", single, "#ced4da"),
+             ("vig_vcd@max", "加噪原图\n(VCD 式)", single, "#868e96"),  # 20261207 加，single 需用合并后的 val 目录
              ("vig_other1@max", "无关图\n×1", multi, "#91a7ff"),
              ("vig_other4@max", "无关图\n×4", multi, "#3b5bdb"),
              ("vig_near1@max", "近邻图\n×1", multi, "#ffc078"),
              ("vig_near8@max", "近邻图\n×8", multi, "#e8590c")]
+    items = [it for it in items  # 结果里没有的对照（如未跑 vcd）就不画
+             if it[0] in json.load(open(Path(it[2]) / "metrics_core.json"))["content_words"]]
     fig, axes = plt.subplots(1, 2, figsize=(7.4, 2.9))
     for ax, L, zh in zip(axes, ["core", "official"], ["核心词口径", "官方口径"]):
         vals = []
@@ -45,7 +48,7 @@ def fig_contrast(single, multi, out):
             ax.text(xi, v + 0.003, f"{v:.3f}", ha="center", va="bottom", fontsize=7)
         ax.axhline(pos, color="black", lw=0.7, ls=":")
         ax.text(-0.45, pos + 0.002, f"随机 {pos:.3f}", ha="left", va="bottom", fontsize=7)
-        ax.set_xticks(x, [n for _, n, _, _ in items], fontsize=7.5)
+        ax.set_xticks(x, [n for _, n, _, _ in items], fontsize=6.6)
         ax.set_title(zh, fontsize=9)
         ax.set_ylabel("实词 PR-AUC")
     fig.tight_layout()
