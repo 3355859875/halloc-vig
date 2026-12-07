@@ -48,7 +48,8 @@ FastAPI 后端 + 原生 HTML/CSS/JS 前端，只在本机运行：示例浏览�
 pyproject.toml              依赖
 src/
   download_vg_images.py     按需下载 HalLoc 用到的 Visual Genome 图片，校验后保存，可续传
-  vig_score.py              逐 token 打分：原图 + 对照（blank 灰图 / noimg 不给图 / other:K 随机图 / near:K 近邻图）
+  vig_score.py              逐 token 打分：原图 + 对照（blank 灰图 / noimg 不给图 / vcd 加噪原图 / other:K 随机图 / near:K 近邻图）；--shard i/n 分片并行
+  merge_runs.py             把同一批样本、不同对照条件的几次打分按样本合并（核对原图条件逐值一致）
   clip_neighbors.py         CLIP ViT-L/14 图像向量，同一切分内找近邻图
   eval_words.py             聚合到词；官方 / 核心词两种标签口径；PR-AUC、ROC-AUC、分类型、样本级
   final_eval.py             fit：在 val 上冻结阈值与标准化常数；apply：原样用到 test，带 bootstrap 区间
