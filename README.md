@@ -28,6 +28,21 @@ $$\mathrm{VIG}(w_t) = \frac{1}{K}\sum_{k=1}^{K} \log p(w_t \mid I'_k, q, w_{<t})
 | 熵 | 0.059 [0.056, 0.063] | 0.598 | — |
 | 随机 | 0.034 | 0.5 | 0.5 |
 
+### 三组 Benchmark 与 SOTA 思路的同口径对比
+
+HalLoc 的三个子集（Caption、Instruct、VQA）都按同一流程评测：val 抽 500 条定阈值，冻结后 test 全部只跑一次（合计 26,646 条）。VCD（加噪原图）和 M3ID（去掉图像）原本是生成时的对比解码方法，这里把它们的对照方式改造成检测分数，与 VIG 用同一模型（Qwen2.5-VL-3B）、同一评测代码比较。实词 PR-AUC（核心词口径）：
+
+| 方法 | Caption | Instruct | VQA |
+| --- | --- | --- | --- |
+| 随机 | 0.034 | 0.283 | 0.499 |
+| 只看概率（nll） | 0.074 | 0.331 | 0.589 |
+| 灰图对照 | 0.071 | 0.392 | 0.647 |
+| 去图对照（M3ID 式） | 0.068 | 0.402 | 0.646 |
+| 加噪原图对照（VCD 式） | 0.045 | 0.348 | 0.645 |
+| **VIG，4 张随机无关图** | **0.142** | **0.424** | **0.727** |
+
+VIG 在三组上都最高，但文本越短领先越少：Instruct 上 M3ID 式的 ROC-AUC 略高于 VIG（0.632 vs 0.622）。VQA 上按 val 阈值的 F1，nll 最高。
+
 开发过程中的几个发现（val）：
 - **对照图要用随机的真实图片**：灰图、不给图这类“空白”对照并不比只看概率好；CLIP 检索出的相似图反而比随机图差（相似图和原图“缺的东西”一样，信号被抵消），要 8 张才追平。
 - 随机图 **4 张就饱和**（PR-AUC：1 张 0.144 → 4 张 0.167 → 8 张 0.166）。
@@ -55,7 +70,8 @@ src/
   final_eval.py             fit：在 val 上冻结阈值与标准化常数；apply：原样用到 test，带 bootstrap 区间
   compare_models.py         两个模型的配对比较
   analyze_multi.py、viz_*.py、collect_numbers.py      图表与结果汇总
-  run_*.sh                  各组实验的运行脚本
+  run_*.sh                  各组实验的运行脚本（run_bench.sh：三组 Benchmark × 全部对照；run_bench_eval.sh：val 冻结 → test 评测）
+  viz_bench.py              三组 Benchmark 的汇总表与对比图
   demo/                     演示网页（core.py、server.py、static/）
 ```
 
@@ -95,6 +111,8 @@ uv run python src/final_eval.py apply --method 3B_vig4 --run results/test_3b \
 uv run python src/demo/server.py --model <模型路径> --val-run results/val_3b \
     --examples val=results/val_3b --protocol results/protocol.json
 ```
+
+三组 Benchmark：`--subset caption|instruct|vqa`；SOTA 式对照：`--controls other:4,blank,noimg,vcd`（流程见 `src/run_bench.sh`、`src/run_bench_eval.sh`）。
 
 近邻图对照：先运行 `src/clip_neighbors.py`，再给 `vig_score.py` 加 `--controls near:8 --nn-file <近邻 JSON>`。各脚本参数见 `--help`。
 
